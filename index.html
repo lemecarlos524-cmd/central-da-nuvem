@@ -1,56 +1,340 @@
  
-    const pinInput = document.getElementById("pinInput");
-    const pinError = document.getElementById("pinError");
-    const cancelPinBtn = document.getElementById("cancelPinBtn");
-    const confirmPinBtn = document.getElementById("confirmPinBtn");
-    const statusMsg = document.getElementById("statusMsg");
-
-    function openModal() {
-      pinError.textContent = "";
-      pinInput.value = "";
-      pinModal.classList.add("open");
-      setTimeout(() => pinInput.focus(), 50);
+  <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central da Nuvem</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #0d1522;
+      --panel-2: #111c2e;
+      --border: rgba(0, 229, 255, 0.22);
+      --cyan: #00e5ff;
+      --cyan-soft: rgba(0, 229, 255, 0.12);
+      --text: #eaf6ff;
+      --muted: #8aa4bd;
+      --danger: #ff4d6d;
     }
 
-    function closeModal() {
-      pinModal.classList.remove("open");
-      pinError.textContent = "";
-      pinInput.value = "";
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top, #0c1d33 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
     }
 
-    function downloadConfigBlob() {
-      const blob = new Blob([CONFIG_CONTENT], { type: "text/plain;charset=utf-8" });
+    .container { max-width: 820px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+    }
+
+    .subtle-toggle {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(138, 164, 189, 0.25);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .subtle-toggle:hover { color: var(--cyan); border-color: var(--border); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card h2 { font-size: 1.1rem; color: var(--cyan); margin-bottom: 6px; }
+    .card p { font-size: 0.92rem; color: var(--muted); line-height: 1.45; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--cyan);
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .btn:hover { background: var(--cyan); color: #041018; box-shadow: 0 0 16px rgba(0, 229, 255, 0.4); }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-soft); }
+
+    .preview-box {
+      margin-top: 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: none;
+    }
+    .preview-box.active { display: block; }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    pre {
+      background: var(--bg);
+      border: 1px solid rgba(0, 229, 255, 0.14);
+      padding: 14px;
+      border-radius: 10px;
+      color: #b8f7ff;
+      overflow-x: auto;
+      font-size: 0.86rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 13, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+    }
+
+    .modal h3 { color: var(--cyan); margin-bottom: 8px; }
+    .modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+
+    .modal input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .error-msg { color: var(--danger); font-size: 0.85rem; margin-bottom: 12px; display: none; }
+    .error-msg.show { display: block; }
+
+    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">CENTRAL DA NUVEM</div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div>
+          <h2>UniTV 5.9.0 APK</h2>
+          <p>Baixe o instalador direto pelo MediaFire na Central da Nuvem.</p>
+        </div>
+        <a
+          class="btn"
+          id="apkDownloadLink"
+          href="https://www.mediafire.com/file/9uxqao7xkxg0xb1/base.apk/file"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Baixar UniTV 5.9.0 APK
+        </a>
+      </section>
+
+      <section class="card">
+        <div>
+          <h2>527508796.config</h2>
+          <p>Arquivo de configuração protegido por senha com geração instantânea via Blob.</p>
+        </div>
+        <button class="btn" id="openAuthModalBtn" type="button">
+          Baixar 527508796.config
+        </button>
+      </section>
+    </div>
+
+    <section class="preview-box" id="previewBox">
+      <div class="preview-header">
+        <strong>Pré-visualização — 527508796.config</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" id="copyConfigBtn" type="button">Copiar conteúdo</button>
+          <button class="btn" id="redownloadConfigBtn" type="button">Baixar novamente</button>
+        </div>
+      </div>
+      <pre id="configContentView"></pre>
+    </section>
+  </div>
+
+  <!-- Modal de Autenticação -->
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal">
+      <h3>Autenticação Necessária</h3>
+      <p>Digite a senha de acesso para gerar e baixar <strong>527508796.config</strong>.</p>
+      <input type="password" id="passInput" placeholder="Digite a senha" autocomplete="off" />
+      <div class="error-msg" id="errorMsg">
+        Senha incorreta. Solicite o acesso pelo WhatsApp (11) 94668-3143.
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="confirmPassBtn" type="button">Confirmar</button>
+        <a
+          class="btn btn-ghost"
+          id="whatsappBtn"
+          href="https://wa.me/5511946683143?text=Ol%C3%A1%2C%20preciso%20da%20senha%20para%20baixar%20o%20527508796.config"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          WhatsApp (11) 94668-3143
+        </a>
+        <button class="subtle-toggle" id="closeModalBtn" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SENHA_CORRETA = "4668";
+    const LINK_MEDIAFIRE = "https://www.mediafire.com/file/9uxqao7xkxg0xb1/base.apk/file";
+
+    const apkDownloadLink = document.getElementById("apkDownloadLink");
+
+    const openAuthModalBtn = document.getElementById("openAuthModalBtn");
+    const authModal = document.getElementById("authModal");
+    const passInput = document.getElementById("passInput");
+    const errorMsg = document.getElementById("errorMsg");
+    const confirmPassBtn = document.getElementById("confirmPassBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    const previewBox = document.getElementById("previewBox");
+    const configContentView = document.getElementById("configContentView");
+    const copyConfigBtn = document.getElementById("copyConfigBtn");
+    const redownloadConfigBtn = document.getElementById("redownloadConfigBtn");
+
+    let ultimoConteudoGerado = "";
+
+    apkDownloadLink.href = LINK_MEDIAFIRE;
+
+    function abrirModal() {
+      passInput.value = "";
+      errorMsg.classList.remove("show");
+      authModal.classList.add("open");
+      passInput.focus();
+    }
+
+    function fecharModal() {
+      authModal.classList.remove("open");
+    }
+
+    openAuthModalBtn.addEventListener("click", abrirModal);
+    closeModalBtn.addEventListener("click", fecharModal);
+
+    authModal.addEventListener("click", (e) => {
+      if (e.target === authModal) fecharModal();
+    });
+
+    function montarConfig() {
+      return [
+        "[CENTRAL_DA_NUVEM]",
+        "arquivo=527508796.config",
+        "app=UniTV 5.9.0",
+        "apk_url=" + LINK_MEDIAFIRE,
+        "gerado_em=" + new Date().toISOString()
+      ].join("\n");
+    }
+
+    function baixarBlob(conteudo, nomeArquivo) {
+      const blob = new Blob([conteudo], { type: "application/octet-stream;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = CONFIG_FILENAME;
+      a.download = nomeArquivo;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      statusMsg.textContent = "Transferência iniciada: " + CONFIG_FILENAME;
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    openPinBtn.addEventListener("click", openModal);
-    cancelPinBtn.addEventListener("click", closeModal);
-
-    confirmPinBtn.addEventListener("click", () => {
-      if (pinInput.value.trim() === REQUIRED_PIN) {
-        closeModal();
-        downloadConfigBlob();
+    confirmPassBtn.addEventListener("click", () => {
+      if (passInput.value.trim() === SENHA_CORRETA) {
+        fecharModal();
+        ultimoConteudoGerado = montarConfig();
+        configContentView.textContent = ultimoConteudoGerado;
+        previewBox.classList.add("active");
+        baixarBlob(ultimoConteudoGerado, "527508796.config");
       } else {
-        pinError.textContent = "Senha incorreta.";
-        pinInput.focus();
+        errorMsg.classList.add("show");
       }
     });
 
-    pinInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        confirmPinBtn.click();
-      } else if (e.key === "Escape") {
-        closeModal();
-      }
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") confirmPassBtn.click();
+    });
+
+    copyConfigBtn.addEventListener("click", async () => {
+      if (!ultimoConteudoGerado) return;
+      await navigator.clipboard.writeText(ultimoConteudoGerado);
+      copyConfigBtn.textContent = "Copiado!";
+      setTimeout(() => (copyConfigBtn.textContent = "Copiar conteúdo"), 1500);
+    });
+
+    redownloadConfigBtn.addEventListener("click", () => {
+      if (!ultimoConteudoGerado) return;
+      baixarBlob(ultimoConteudoGerado, "527508796.config");
     });
   </script>
 </body>
