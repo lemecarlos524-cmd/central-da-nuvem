@@ -1,14 +1,17 @@
-
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UNITV FREE</title>
+  <title>UNITV FREE — Acesso</title>
   <style>
     :root {
       --bg: #070b12;
+      --login-bg: #0b0f17;
+      --login-card: #121824;
+      --login-input: #1d2638;
+      --blue: #0a84ff;
+      --blue-hover: #0070e0;
       --panel: #0d1522;
       --panel-2: #111c2e;
       --border: rgba(0, 229, 255, 0.22);
@@ -27,10 +30,204 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #0c1d33 0%, var(--bg) 60%);
+      background: var(--login-bg);
       color: var(--text);
       min-height: 100vh;
+    }
+
+    /* TELA DE LOGIN INICIAL */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #10192b 0%, var(--login-bg) 70%);
+    }
+
+    .auth-screen.hidden {
+      display: none;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--login-card);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .chip-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.35);
+    }
+
+    .chip-icon svg {
+      width: 26px;
+      height: 26px;
+      stroke: #ffffff;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .login-card h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .login-subtitle {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.88rem;
+      color: #c7d4e6;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .login-input {
+      width: 100%;
+      height: 46px;
+      background: var(--login-input);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0 14px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .login-input:focus {
+      border-color: var(--blue);
+    }
+
+    .login-input.has-eye {
+      padding-right: 44px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eye-btn:hover {
+      color: #ffffff;
+    }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+      text-align: center;
+    }
+
+    .login-error.show {
+      display: block;
+    }
+
+    .btn-primary-blue {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      margin-top: 4px;
+    }
+
+    .btn-primary-blue:hover {
+      background: var(--blue-hover);
+    }
+
+    .restricted-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .support-line {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e6eef8;
+    }
+
+    .wa-support-btn {
+      margin: 14px auto 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: #1b2436;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e6eef8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: 0.2s ease;
+    }
+
+    .wa-support-btn:hover {
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .wa-center {
+      text-align: center;
+    }
+
+    /* MENU PRINCIPAL (UNITV FREE) */
+    .app-screen {
+      display: none;
+      min-height: 100vh;
       padding: 24px;
+      background: radial-gradient(circle at top, #0c1d33 0%, var(--bg) 60%);
+    }
+
+    .app-screen.active {
+      display: block;
     }
 
     .container {
@@ -40,10 +237,9 @@
 
     header {
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
       margin-bottom: 24px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
@@ -56,7 +252,7 @@
       color: var(--cyan);
       text-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
       text-align: center;
-      width: 100%;
+      flex: 1;
     }
 
     .subtle-toggle {
@@ -169,157 +365,150 @@
       overflow-x: auto;
       font-size: 0.86rem;
     }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 7, 13, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 400px;
-      background: var(--panel);
-      border: 1px solid var(--cyan);
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
-    }
-
-    .modal h3 {
-      color: var(--cyan);
-      margin-bottom: 8px;
-    }
-
-    .modal p {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 14px;
-    }
-
-    .modal input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      margin-bottom: 10px;
-      outline: none;
-    }
-
-    .error-msg {
-      color: var(--danger);
-      font-size: 0.85rem;
-      margin-bottom: 12px;
-      display: none;
-    }
-
-    .error-msg.show {
-      display: block;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">UNITV FREE</div>
-    </header>
 
-    <div class="grid">
-      <section class="card">
-        <div>
-          <h2>UniTV 5.9.0 APK</h2>
-          <p>Baixe o instalador direto pelo MediaFire na UNITV FREE.</p>
+  <!-- TELA DE LOGIN ANTES DO MENU PRINCIPAL -->
+  <section class="auth-screen" id="authScreen">
+    <div class="login-card">
+      <div class="chip-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="7" y="7" width="10" height="10" rx="2"></rect>
+          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+        </svg>
+      </div>
+
+      <h1>Painel UNITV FREE</h1>
+      <p class="login-subtitle">Central administrativa</p>
+
+      <form id="loginForm" novalidate>
+        <label class="field-label" for="emailInput">E-mail</label>
+        <div class="input-wrap">
+          <input
+            class="login-input"
+            type="email"
+            id="emailInput"
+            placeholder="seu@email.com"
+            autocomplete="email"
+            required
+          />
         </div>
+
+        <label class="field-label" for="loginPassInput">Senha</label>
+        <div class="input-wrap">
+          <input
+            class="login-input has-eye"
+            type="password"
+            id="loginPassInput"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            required
+          />
+          <button class="eye-btn" id="toggleEyeBtn" type="button" aria-label="Mostrar ou ocultar senha">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <div class="login-error" id="loginError">
+          E-mail ou senha inválidos. Verifique os dados ou fale com o suporte.
+        </div>
+
+        <button class="btn-primary-blue" type="submit">Continuar</button>
+      </form>
+
+      <p class="restricted-note">
+        Acesso restrito. Novas contas são liberadas somente pelo administrador.
+      </p>
+
+      <p class="support-line">Suporte: (11) 94668-3143</p>
+
+      <div class="wa-center">
         <a
-          class="btn"
-          id="apkDownloadLink"
-          href="https://www.mediafire.com/file/9uxqao7xkxg0xb1/base.apk/file"
+          class="wa-support-btn"
+          href="https://wa.me/5511946683143?text=Ol%C3%A1%2C%20preciso%20de%20acesso%20ao%20Painel%20UNITV%20FREE"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Baixar UniTV 5.9.0 APK
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          Chamar no WhatsApp
         </a>
-      </section>
-
-      <section class="card">
-        <div>
-          <h2>527508796.config</h2>
-          <p>Arquivo de configuração protegido por senha com geração instantânea via Blob.</p>
-        </div>
-        <button class="btn" id="openAuthModalBtn" type="button">
-          Baixar 527508796.config
-        </button>
-      </section>
-    </div>
-
-    <section class="preview-box" id="previewBox">
-      <div class="preview-header">
-        <strong>Pré-visualização — 527508796.config</strong>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-ghost" id="copyConfigBtn" type="button">Copiar conteúdo</button>
-          <button class="btn" id="redownloadConfigBtn" type="button">Baixar novamente</button>
-        </div>
-      </div>
-      <pre id="configContentView"></pre>
-    </section>
-  </div>
-
-  <!-- Modal de Autenticação -->
-  <div class="modal-backdrop" id="authModal" aria-hidden="true">
-    <div class="modal">
-      <h3>Autenticação Necessária</h3>
-      <p>Digite a senha de acesso para gerar e baixar <strong>527508796.config</strong>.</p>
-      <input type="password" id="passInput" placeholder="Digite a senha" autocomplete="off" />
-      <div class="error-msg" id="errorMsg">
-        Senha incorreta. Solicite o acesso pelo WhatsApp (11) 94668-3143.
-      </div>
-      <div class="modal-actions">
-        <button class="btn" id="confirmPassBtn" type="button">Confirmar</button>
-        <a
-          class="btn btn-ghost"
-          id="whatsappBtn"
-          href="https://wa.me/5511946683143?text=Ol%C3%A1%2C%20preciso%20da%20senha%20para%20baixar%20o%20527508796.config"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          WhatsApp (11) 94668-3143
-        </a>
-        <button class="subtle-toggle" id="closeModalBtn" type="button">Fechar</button>
       </div>
     </div>
-  </div>
+  </section>
+
+  <!-- MENU PRINCIPAL LIBERADO APÓS LOGIN -->
+  <main class="app-screen" id="appScreen">
+    <div class="container">
+      <header>
+        <div class="brand">UNITV FREE</div>
+        <button class="subtle-toggle" id="logoutBtn" type="button">Sair</button>
+      </header>
+
+      <div class="grid">
+        <section class="card">
+          <div>
+            <h2>UniTV 5.9.0 APK</h2>
+            <p>Baixe o instalador direto pelo MediaFire na UNITV FREE.</p>
+          </div>
+          <a
+            class="btn"
+            id="apkDownloadLink"
+            href="https://www.mediafire.com/file/9uxqao7xkxg0xb1/base.apk/file"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Baixar UniTV 5.9.0 APK
+          </a>
+        </section>
+
+        <section class="card">
+          <div>
+            <h2>527508796.config</h2>
+            <p>Arquivo de configuração liberado com geração instantânea via Blob.</p>
+          </div>
+          <button class="btn" id="generateConfigBtn" type="button">
+            Baixar 527508796.config
+          </button>
+        </section>
+      </div>
+
+      <section class="preview-box" id="previewBox">
+        <div class="preview-header">
+          <strong>Pré-visualização — 527508796.config</strong>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost" id="copyConfigBtn" type="button">Copiar conteúdo</button>
+            <button class="btn" id="redownloadConfigBtn" type="button">Baixar novamente</button>
+          </div>
+        </div>
+        <pre id="configContentView"></pre>
+      </section>
+    </div>
+  </main>
 
   <script>
-    const SENHA_CORRETA = "4668";
+    // E-mail e senha autorizados para acessar o painel
+    const EMAIL_PERMITIDO = "unitvfreecliente20@gmail.com";
+    const SENHA_CORRETA = "3143";
+
     const LINK_MEDIAFIRE = "https://www.mediafire.com/file/9uxqao7xkxg0xb1/base.apk/file";
+    const SESSION_KEY = "unitv_free_autenticado";
 
-    const apkDownloadLink = document.getElementById("apkDownloadLink");
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("emailInput");
+    const loginPassInput = document.getElementById("loginPassInput");
+    const toggleEyeBtn = document.getElementById("toggleEyeBtn");
+    const loginError = document.getElementById("loginError");
+    const logoutBtn = document.getElementById("logoutBtn");
 
-    const openAuthModalBtn = document.getElementById("openAuthModalBtn");
-    const authModal = document.getElementById("authModal");
-    const passInput = document.getElementById("passInput");
-    const errorMsg = document.getElementById("errorMsg");
-    const confirmPassBtn = document.getElementById("confirmPassBtn");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-
+    const generateConfigBtn = document.getElementById("generateConfigBtn");
     const previewBox = document.getElementById("previewBox");
     const configContentView = document.getElementById("configContentView");
     const copyConfigBtn = document.getElementById("copyConfigBtn");
@@ -327,25 +516,42 @@
 
     let ultimoConteudoGerado = "";
 
-    apkDownloadLink.href = LINK_MEDIAFIRE;
-
-    function abrirModal() {
-      passInput.value = "";
-      errorMsg.classList.remove("show");
-      authModal.classList.add("open");
-      passInput.focus();
+    function entrarNoPainel() {
+      authScreen.classList.add("hidden");
+      appScreen.classList.add("active");
     }
 
-    function fecharModal() {
-      authModal.classList.remove("open");
+    function sairDoPainel() {
+      sessionStorage.removeItem(SESSION_KEY);
+      appScreen.classList.remove("active");
+      authScreen.classList.remove("hidden");
+      loginPassInput.value = "";
+      loginError.classList.remove("show");
     }
 
-    openAuthModalBtn.addEventListener("click", abrirModal);
-    closeModalBtn.addEventListener("click", fecharModal);
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      entrarNoPainel();
+    }
 
-    authModal.addEventListener("click", (e) => {
-      if (e.target === authModal) fecharModal();
+    toggleEyeBtn.addEventListener("click", () => {
+      loginPassInput.type = loginPassInput.type === "password" ? "text" : "password";
     });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim().toLowerCase();
+      const senha = loginPassInput.value.trim();
+
+      if (email === EMAIL_PERMITIDO.toLowerCase() && senha === SENHA_CORRETA) {
+        loginError.classList.remove("show");
+        sessionStorage.setItem(SESSION_KEY, "1");
+        entrarNoPainel();
+      } else {
+        loginError.classList.add("show");
+      }
+    });
+
+    logoutBtn.addEventListener("click", sairDoPainel);
 
     function montarConfig() {
       return [
@@ -369,20 +575,11 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    confirmPassBtn.addEventListener("click", () => {
-      if (passInput.value.trim() === SENHA_CORRETA) {
-        fecharModal();
-        ultimoConteudoGerado = montarConfig();
-        configContentView.textContent = ultimoConteudoGerado;
-        previewBox.classList.add("active");
-        baixarBlob(ultimoConteudoGerado, "527508796.config");
-      } else {
-        errorMsg.classList.add("show");
-      }
-    });
-
-    passInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") confirmPassBtn.click();
+    generateConfigBtn.addEventListener("click", () => {
+      ultimoConteudoGerado = montarConfig();
+      configContentView.textContent = ultimoConteudoGerado;
+      previewBox.classList.add("active");
+      baixarBlob(ultimoConteudoGerado, "527508796.config");
     });
 
     copyConfigBtn.addEventListener("click", async () => {
