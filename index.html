@@ -58,27 +58,6 @@
     }
     .subtle-toggle:hover { color: var(--cyan); border-color: var(--border); }
 
-    .config-drawer {
-      display: none;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 20px;
-    }
-    .config-drawer.open { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-
-    .config-drawer input {
-      flex: 1;
-      min-width: 240px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 8px;
-      outline: none;
-    }
-
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -200,25 +179,21 @@
   <div class="container">
     <header>
       <div class="brand">CENTRAL DA NUVEM</div>
-      <button class="subtle-toggle" id="toggleConfigBtn" type="button">Configurar link APK</button>
     </header>
-
-    <div class="config-drawer" id="configDrawer">
-      <input
-        type="url"
-        id="apkUrlInput"
-        placeholder="Cole o link do UniTV 5.9.0 APK (ex.: Google Drive ou direto)"
-      />
-      <button class="btn" id="saveApkUrlBtn" type="button">Salvar link</button>
-    </div>
 
     <div class="grid">
       <section class="card">
         <div>
           <h2>UniTV 5.9.0 APK</h2>
-          <p>Baixe o instalador configurado no painel discreto da Central da Nuvem.</p>
+          <p>Baixe o instalador direto pelo MediaFire na Central da Nuvem.</p>
         </div>
-        <a class="btn" id="apkDownloadLink" href="#" target="_blank" rel="noopener noreferrer">
+        <a
+          class="btn"
+          id="apkDownloadLink"
+          href="https://www.mediafire.com/file/9uxqao7xkxg0xb1/base.apk/file"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Baixar UniTV 5.9.0 APK
         </a>
       </section>
@@ -273,12 +248,8 @@
 
   <script>
     const SENHA_CORRETA = "4668";
-    const STORAGE_KEY = "central_nuvem_unitv_590_url";
+    const LINK_MEDIAFIRE = "https://www.mediafire.com/file/9uxqao7xkxg0xb1/base.apk/file";
 
-    const toggleConfigBtn = document.getElementById("toggleConfigBtn");
-    const configDrawer = document.getElementById("configDrawer");
-    const apkUrlInput = document.getElementById("apkUrlInput");
-    const saveApkUrlBtn = document.getElementById("saveApkUrlBtn");
     const apkDownloadLink = document.getElementById("apkDownloadLink");
 
     const openAuthModalBtn = document.getElementById("openAuthModalBtn");
@@ -295,38 +266,7 @@
 
     let ultimoConteudoGerado = "";
 
-    function carregarLinkApk() {
-      const salvo = localStorage.getItem(STORAGE_KEY) || "";
-      apkUrlInput.value = salvo;
-      if (salvo) {
-        apkDownloadLink.href = salvo;
-        apkDownloadLink.style.opacity = "1";
-      } else {
-        apkDownloadLink.href = "#";
-        apkDownloadLink.style.opacity = "0.75";
-      }
-    }
-
-    toggleConfigBtn.addEventListener("click", () => {
-      configDrawer.classList.toggle("open");
-      apkUrlInput.focus();
-    });
-
-    saveApkUrlBtn.addEventListener("click", () => {
-      const url = apkUrlInput.value.trim();
-      if (!url) return;
-      localStorage.setItem(STORAGE_KEY, url);
-      carregarLinkApk();
-      configDrawer.classList.remove("open");
-    });
-
-    apkDownloadLink.addEventListener("click", (e) => {
-      if (!apkDownloadLink.href || apkDownloadLink.href.endsWith("#")) {
-        e.preventDefault();
-        configDrawer.classList.add("open");
-        apkUrlInput.focus();
-      }
-    });
+    apkDownloadLink.href = LINK_MEDIAFIRE;
 
     function abrirModal() {
       passInput.value = "";
@@ -347,12 +287,11 @@
     });
 
     function montarConfig() {
-      const apkUrl = localStorage.getItem(STORAGE_KEY) || "nao_configurado";
       return [
         "[CENTRAL_DA_NUVEM]",
         "arquivo=527508796.config",
         "app=UniTV 5.9.0",
-        "apk_url=" + apkUrl,
+        "apk_url=" + LINK_MEDIAFIRE,
         "gerado_em=" + new Date().toISOString()
       ].join("\n");
     }
@@ -396,8 +335,6 @@
       if (!ultimoConteudoGerado) return;
       baixarBlob(ultimoConteudoGerado, "527508796.config");
     });
-
-    carregarLinkApk();
   </script>
 </body>
 </html>
