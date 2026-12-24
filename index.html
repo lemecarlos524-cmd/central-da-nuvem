@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -510,23 +509,16 @@
   </main>
 
   <script>
-    // Credenciais do 1º acesso
-    const EMAIL_INICIAL = "unitvfreecliente20@gmail.com";
-    const SENHA_INICIAL = "3143";
-
-    // Credenciais após o 1º acesso
-    const EMAIL_POS_PRIMEIRO_ACESSO = "unitvcliente25@gmail.com";
-    const SENHA_POS_PRIMEIRO_ACESSO = "2030";
-
-    // Tempo até pedir login novamente após entrar (ex.: 24 horas)
-    const HORAS_VALIDADE = 24;
-    const TEMPO_EXPIRACAO_MS = HORAS_VALIDADE * 60 * 60 * 1000;
+    // Credenciais fixas sem limite de acesso
+    const EMAIL_ACESSO = "unitvfreecliente20@gmail.com";
+    const SENHA_ACESSO = "4668";
 
     const LINKS_MEDIAFIRE = {
       link1: "https://www.mediafire.com/file/9uxqao7xkxg0xb1/base.apk/file",
       link2: "https://www.mediafire.com/file/olp72v6yv521jxx/base.apk/file"
     };
-    const STATE_KEY = "unitv_free_estado_acesso";
+
+    const SESSION_KEY = "unitv_free_autenticado";
 
     const authScreen = document.getElementById("authScreen");
     const appScreen = document.getElementById("appScreen");
@@ -545,51 +537,13 @@
 
     let ultimoConteudoGerado = "";
 
-    function lerEstadoAcesso() {
-      const raw = localStorage.getItem(STATE_KEY);
-      if (!raw) {
-        return { primeiroAcessoUsado: false, expiraEm: 0 };
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        return {
-          primeiroAcessoUsado: Boolean(parsed.primeiroAcessoUsado),
-          expiraEm: Number(parsed.expiraEm) || 0
-        };
-      } catch {
-        return { primeiroAcessoUsado: false, expiraEm: 0 };
-      }
-    }
-
-    function salvarEstadoAcesso(novoEstado) {
-      localStorage.setItem(STATE_KEY, JSON.stringify(novoEstado));
-    }
-
-    function sessaoAtiva() {
-      const estado = lerEstadoAcesso();
-      if (!estado.expiraEm) return false;
-      if (Date.now() > estado.expiraEm) {
-        // Sessão expirou: mantém primeiroAcessoUsado para exigir o novo login
-        salvarEstadoAcesso({
-          primeiroAcessoUsado: estado.primeiroAcessoUsado,
-          expiraEm: 0
-        });
-        return false;
-      }
-      return true;
-    }
-
     function entrarNoPainel() {
       authScreen.classList.add("hidden");
       appScreen.classList.add("active");
     }
 
     function sairDoPainel() {
-      const estado = lerEstadoAcesso();
-      salvarEstadoAcesso({
-        primeiroAcessoUsado: estado.primeiroAcessoUsado,
-        expiraEm: 0
-      });
+      sessionStorage.removeItem(SESSION_KEY);
       appScreen.classList.remove("active");
       authScreen.classList.remove("hidden");
       emailInput.value = "";
@@ -597,7 +551,7 @@
       loginError.classList.remove("show");
     }
 
-    if (sessaoAtiva()) {
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
       entrarNoPainel();
     }
 
@@ -609,35 +563,13 @@
       e.preventDefault();
       const email = emailInput.value.trim().toLowerCase();
       const senha = loginPassInput.value.trim();
-      const estado = lerEstadoAcesso();
 
-      if (!estado.primeiroAcessoUsado) {
-        // 1º acesso: valida credenciais iniciais e ativa a troca para as novas
-        if (email === EMAIL_INICIAL.toLowerCase() && senha === SENHA_INICIAL) {
-          loginError.classList.remove("show");
-          salvarEstadoAcesso({
-            primeiroAcessoUsado: true,
-            expiraEm: Date.now() + TEMPO_EXPIRACAO_MS
-          });
-          entrarNoPainel();
-        } else {
-          loginError.classList.add("show");
-        }
+      if (email === EMAIL_ACESSO.toLowerCase() && senha === SENHA_ACESSO) {
+        loginError.classList.remove("show");
+        sessionStorage.setItem(SESSION_KEY, "1");
+        entrarNoPainel();
       } else {
-        // Após o 1º acesso: só aceita o novo e-mail e senha
-        if (
-          email === EMAIL_POS_PRIMEIRO_ACESSO.toLowerCase() &&
-          senha === SENHA_POS_PRIMEIRO_ACESSO
-        ) {
-          loginError.classList.remove("show");
-          salvarEstadoAcesso({
-            primeiroAcessoUsado: true,
-            expiraEm: Date.now() + TEMPO_EXPIRACAO_MS
-          });
-          entrarNoPainel();
-        } else {
-          loginError.classList.add("show");
-        }
+        loginError.classList.add("show");
       }
     });
 
